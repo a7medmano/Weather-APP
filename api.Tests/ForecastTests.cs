@@ -147,10 +147,14 @@ public sealed class ForecastTests : IDisposable
         Assert.True(answer.StatusCode is HttpStatusCode.OK or HttpStatusCode.NotFound);
         Assert.Equal(before + 1, _factory.Upstream.Calls);
 
-        var sent = _factory.Upstream.Requested[^1].ToString();
+        // AbsoluteUri keeps the escaping; ToString() unescapes for display, which is what made an
+        // earlier version of this test fail while the escaping was correct all along.
+        var sent = _factory.Upstream.Requested[^1].AbsoluteUri;
         Assert.DoesNotContain("'", sent);
         Assert.DoesNotContain("<script>", sent);
+        Assert.DoesNotContain("</script>", sent);
         Assert.DoesNotContain("days=99", sent);
+        Assert.Contains("%3C", sent, StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>Protects the key: an absurdly long place name is refused or trimmed, never a 500.</summary>
