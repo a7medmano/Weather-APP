@@ -1,0 +1,14 @@
+/* Tailwind entry point: plain CSS so the build's PostCSS step sees the real
+   @import / @source / @theme at-rules. Sass would rewrite them. */
+@import "tailwindcss/theme.css";
+@source "./app/pages";
+@source "./app";
+@import "tailwindcss/utilities.css" source(none);
+
+/* The palette the original stylesheet uses, so utilities and Sass partials never
+   drift apart. */
+@theme {
+  --color-smart-bg: #24353f;
+  --color-smart-accent: #17a2b8;
+  --font-sans: "Titillium Web", sans-serif;
+}
