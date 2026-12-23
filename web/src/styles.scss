@@ -1,11 +1,13 @@
-// The two colours the original pages are built from, named once so the Sass and the
-// Tailwind theme cannot disagree.
-$smart-bg: #24353f;
-$smart-accent: #17a2b8;
+// The build's stylesheet. The palette lives in styles/_tokens.scss, the page's own layout in
+// _base, _layout and _responsive; this file keeps only what the Angular app itself needs on top.
+@use 'styles/tokens' as t;
+@use 'styles/base';
+@use 'styles/layout';
+@use 'styles/responsive';
 
-// The shipped look comes from the original stylesheets in public/css, loaded exactly as the static
-// pages loaded them. What is here is the little the Angular build needs on top: a disabled button
-// while a request is in flight, and an error line that keeps its own colour under the dark panel.
+// What is left here is the little the Angular build needs on top of the converted styles: a
+// disabled button while a request is in flight, and an error line that keeps its own colour under
+// the dark panel.
 button:disabled {
   opacity: 0.65;
   cursor: progress;

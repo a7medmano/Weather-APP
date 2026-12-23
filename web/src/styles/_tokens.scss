@@ -1,0 +1,20 @@
+// The palette the original pages are built from, named once. Everything else in the build reads
+// these: the partials below, the Tailwind theme in src/tailwind.css, and the components' own
+// styles. A colour that appears twice with two spellings is how a "conversion" ends up looking
+// almost right.
+
+$ink: #1e202b; // page background and input background
+$panel: #262936; // the second card and the location panel
+$panel-alt: #323544; // a card's body
+$title: #2d303d; // a card's title strip
+$vip-title: #222531;
+$vip-body: #262936;
+$accent: #009ad8; // links, buttons, hover
+$paper: #fff;
+$muted: rgba(255, 255, 255, 0.3); // placeholders, hairlines
+
+$font-stack: "Roboto", "Open Sans", sans-serif;
+
+// Breakpoints, so the media queries below and anything added later cannot disagree.
+$md: 992px;
+$xl: 1400px;

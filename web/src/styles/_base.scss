@@ -1,0 +1,38 @@
+@use 'tokens' as t;
+
+// The base layer: the page's own defaults, out of public/css/style.css, unchanged in effect.
+// Selectors are kept exactly as they were: a "conversion" that also quietly broadens a rule is how
+// a page changes colour in a corner nobody screenshotted.
+
+body {
+  font-family: t.$font-stack;
+}
+
+// The card palette. Four backgrounds, four names, all from the tokens file.
+.bg-darkk {
+  background-color: t.$ink;
+}
+
+.bg-title {
+  background-color: t.$title;
+}
+
+.bg-bodyy {
+  background-color: t.$panel-alt;
+}
+
+.vip-bg-title {
+  background-color: t.$vip-title;
+}
+
+.vip-bg-bodyy {
+  background-color: t.$vip-body;
+}
+
+// Placeholders, written once instead of the five vendor-prefixed copies the original carried: the
+// build's autoprefixer emits the prefixes that are still needed.
+input::placeholder {
+  font-size: 14px !important;
+  padding-left: 5px !important;
+  color: t.$muted !important;
+}

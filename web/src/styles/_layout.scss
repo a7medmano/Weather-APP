@@ -1,0 +1,238 @@
+@use 'tokens' as t;
+
+// The page's own layout: the navigation, the search band, the three forecast cards, the footer and
+// the two secondary pages. Lifted from public/css/style.css with the palette replaced by tokens and
+// the repeated blocks nested.
+
+nav {
+  .container {
+    padding-block: 40px;
+  }
+
+  .logo-caption {
+    span {
+      font-size: 10px;
+      font-weight: 300;
+      margin-top: 5px;
+    }
+
+    h1 {
+      font-size: 16px;
+      font-weight: 700;
+    }
+  }
+
+  .nav-link {
+    color: t.$paper;
+
+    &.active,
+    &:hover {
+      color: t.$accent !important;
+      border: 1px t.$accent solid;
+      border-radius: 50px;
+    }
+  }
+
+  a {
+    color: t.$paper !important;
+    padding: 0 20px !important;
+    font-size: 14px !important;
+  }
+
+  li a {
+    font-size: 14px !important;
+  }
+
+  ul {
+    width: 60%;
+  }
+}
+
+section#bg {
+  // The banner is a public asset copied to the site root, so the URL is absolute: the old
+  // stylesheet lived in public/css and reached it with ../image.
+  background-image: url("/image/banner.png");
+  height: 350px;
+  overflow: auto;
+
+  .form-control {
+    border-color: t.$ink;
+    margin-top: 70px;
+    color: t.$paper !important;
+
+    &:focus {
+      box-shadow: none;
+      background-color: t.$ink;
+      border: none;
+    }
+  }
+
+  .btnSearch {
+    background-color: t.$accent;
+    color: t.$paper;
+    padding: 10px 40px;
+    top: 6.5px;
+    right: 0;
+  }
+}
+
+section#cards {
+  .container {
+    position: relative;
+    height: 900px;
+
+    div.test {
+      position: absolute;
+      width: 87%;
+      top: -150px;
+      left: 0;
+      right: 0;
+    }
+  }
+
+  .image-width {
+    width: 100px;
+  }
+
+  p {
+    font-size: 14px;
+    font-weight: 300;
+
+    &#vip {
+      font-size: 18px;
+      font-weight: 400;
+    }
+
+    &#big {
+      font-size: 90px;
+      font-weight: 700;
+    }
+  }
+
+  div span.vip-span {
+    font-size: 14px;
+    font-weight: 300;
+    color: t.$accent;
+  }
+
+  div#thisDay div.bg-title {
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+  }
+
+  div#therdyDay div.bg-bodyy {
+    border-bottom-left-radius: 10px;
+    border-bottom-right-radius: 10px;
+  }
+}
+
+div.next-card {
+  p {
+    font-size: 14px;
+    font-weight: 400;
+
+    &#vip-p {
+      font-size: 24px;
+      font-weight: 700;
+      margin: 0;
+    }
+  }
+}
+
+footer {
+  .form-control {
+    border-color: t.$ink;
+    color: t.$paper !important;
+
+    &:focus {
+      box-shadow: none;
+      background-color: t.$ink;
+      border: none;
+    }
+  }
+
+  .btnSubscribe {
+    background-color: t.$accent;
+    color: t.$paper;
+    padding: 10px 20px;
+    top: 6.5px;
+    right: 0;
+  }
+
+  div li {
+    width: 40px;
+    height: 40px;
+    background-color: t.$ink;
+    color: t.$accent;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: all 0.5s;
+
+    &:hover {
+      color: t.$paper;
+      background-color: t.$accent;
+    }
+  }
+}
+
+// The secondary pages: the day's detail panel, the location band and the contact form.
+section#head {
+  .container div {
+    background-color: t.$panel !important;
+  }
+
+  div a,
+  div span {
+    font-size: 13px;
+    font-weight: 300;
+  }
+}
+
+section div#location {
+  padding-bottom: 10px;
+  height: 350px;
+  background-color: t.$panel;
+
+  div.d-flex img {
+    width: 10px;
+    height: 20px;
+  }
+}
+
+section div#contact {
+  h2 {
+    font-size: 36px;
+  }
+
+  p {
+    font-size: 14px;
+  }
+
+  .form-control {
+    background-color: t.$ink !important;
+    color: t.$paper !important;
+    border-radius: 50px;
+    border-color: t.$muted;
+
+    &:focus {
+      box-shadow: none;
+      background-color: t.$ink;
+      border: 2px t.$accent solid;
+    }
+  }
+
+  textarea.form-control {
+    border-radius: 20px;
+  }
+
+  textarea::placeholder {
+    color: t.$muted !important;
+  }
+
+  .btnSubmit {
+    background-color: t.$accent !important;
+    color: t.$paper;
+    padding: 10px 20px;
+    font-size: 14px;
+  }
+}
