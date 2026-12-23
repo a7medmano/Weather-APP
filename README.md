@@ -6,6 +6,13 @@ The page used to call the weather service straight from the browser with the key
 `js/main.js`, so the key shipped in every copy of the page and in the repository. It now calls this
 project's own API, which holds the key on the server and caches each place for ten minutes.
 
+## One deliberate difference from the original page
+
+The original printed the API's raw value, so a temperature read `21.5` and the wind `18km/h` came
+out with decimals whenever the service sent them. This page rounds temperatures and wind to whole
+numbers (`round()` in `web/src/app/pages/forecast.page.ts`). That is deliberate, not a bug: a
+forecast page reads `22` rather than `21.5`. Do not "restore" the decimals.
+
 ## What is here
 
 | Path | What it is |
