@@ -1,0 +1,32 @@
+name: regen-lockfile
+
+on:
+  push:
+    branches: [pro/regen-lockfile]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  regen:
+    name: Write the lockfile the repository never had
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Write the lockfile
+        run: npm install --package-lock-only
+      - name: Commit the result
+        run: |
+          git config user.name "instinct-agent"
+          git config user.email "agent@users.noreply.github.com"
+          printf '%s\n\n%s\n' "chore(deps): commit a lockfile so the build is reproducible [skip ci]" "There was no package-lock.json, so npm ci could not run and every install resolved fresh. This writes the lock from package.json and nothing else." > /tmp/msg
+          git add package-lock.json
+          git commit -F /tmp/msg
+          git push

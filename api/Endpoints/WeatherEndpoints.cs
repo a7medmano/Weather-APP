@@ -37,6 +37,7 @@ public static class WeatherEndpoints
                 days = forecast.Days
             });
         })
+        .RequireRateLimiting("weather")
         .WithSummary("A three-day forecast for a place")
         .WithDescription("Served from a ten-minute cache; the weather service key stays on this server.");
 
@@ -66,7 +67,7 @@ public static class WeatherEndpoints
             }
             return Results.Created($"/api/subscribe/{subscriber.Id}", new { id = subscriber.Id, email = subscriber.Email, alreadySubscribed = false });
         })
-        .RequireRateLimiting("weather")
+        .RequireRateLimiting("subscribe")
         .WithSummary("Subscribe to the newsletter")
         .WithDescription("One row per address: submitting twice answers 'already subscribed'.");
 

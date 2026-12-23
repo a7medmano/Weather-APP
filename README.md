@@ -44,3 +44,38 @@ npm start                                # http://localhost:4500
 `render.yaml` creates the API (Docker) and the web build (static site) on Render's free plan. The
 database is Neon's free tier, set as `DATABASE_URL` in the service's Environment tab, because a Render
 workspace holds only one active free Postgres. Set `WEATHERAPI_KEY` and `CORS_ORIGINS` there too.
+
+## Rate limiting
+
+`GET /api/weather` allows thirty requests a minute per address; `POST /api/subscribe` allows five in ten
+minutes, because it writes a row. A refused request answers 429 with a `Retry-After` header and a
+problem document, and it never reaches the weather service or the table. Two tests count that rather
+than assert it: `The_forecast_endpoint_stops_after_thirty_requests_in_a_minute` checks that the refusal
+also leaves the upstream call counter unchanged, and
+`A_sixth_subscription_in_ten_minutes_is_refused_and_stores_nothing` checks the row count.
+
+Both were wrong until 24 December 2026, in two different ways. The `weather` attribute sat on the
+newsletter endpoint, so the one request that spends the weather service's daily allowance had no limit
+at all; a probe of 32 rapid requests returned 200 and 404 and never a 429, and the gap was written down
+as "the limiter does not trip" when the truth was "the limiter is on the wrong endpoint". Separately,
+no refusal carried `Retry-After`, because nothing set it: the rejection status was configured and the
+header was not. Both are fixed, and the tests above are the proof, including the run where the
+attribute was removed again to confirm the test fails without it.
+
+What is not covered. The partition key is the connection's address, so behind Render's proxy the limit
+is per proxy unless the forwarded header is trusted; the live service is checked for that rather than
+assumed. There is no separate shared ceiling across addresses. An earlier version configured a
+`weather-ceiling` policy that no endpoint referenced, which is dead configuration and was removed
+rather than left to look like protection.
+
+### The bucket was shared by everyone
+
+The first version keyed the limiter on the connection's address. Behind Cloudflare that address is
+the edge, not the visitor, so every visitor shared one bucket: a 31-request burst from one machine
+refused everyone else for a minute. A limit that breaks the site for real people is worse than no
+limit at all, and the in-process test could not see it because every test request had the same
+address. The key is now `CF-Connecting-IP` (the header the edge sets), with the first
+`X-Forwarded-For` hop as the fallback, and
+`One_caller_exhausting_the_limit_does_not_refuse_another` proves one caller's exhausted budget does
+not refuse another. The cost of trusting an edge header is that a client which sets it can rotate it
+for a fresh bucket; that is a cheaper problem than locking every visitor out.
