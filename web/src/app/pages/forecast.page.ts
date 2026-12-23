@@ -129,11 +129,17 @@ const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Se
         <div class="d-flex flex-column flex-lg-row justify-content-between">
           <div class="position-relative col-lg-8">
             <input
-              type="text"
+              type="email"
               class="form-control ms-1 rounded-5 py-3 bg-darkk"
               placeholder="Enter your email to subscribe..."
+              [ngModel]="subscriberEmail()"
+              (ngModelChange)="subscriberEmail.set($event)"
+              (keyup.enter)="subscribe()"
             />
-            <button class="btnSubscribe border-0 rounded-5 position-absolute">Subscribe</button>
+            <button class="btnSubscribe border-0 rounded-5 position-absolute" (click)="subscribe()">Subscribe</button>
+            @if (subscribeNotice()) {
+              <p class="text-light mt-3 mb-0" role="status">{{ subscribeNotice() }}</p>
+            }
           </div>
           <div class="mt-4 col-lg-3 mt-lg-0">
             <ul class="list-unstyled d-flex">
@@ -157,6 +163,8 @@ export class ForecastPage implements OnInit {
   readonly query = signal('');
   readonly forecast = signal<Forecast | null>(null);
   readonly error = signal('');
+  readonly subscriberEmail = signal('');
+  readonly subscribeNotice = signal('');
 
   private readonly api = inject(WeatherService);
 
@@ -172,6 +180,21 @@ export class ForecastPage implements OnInit {
       () => void this.show('Cairo'),
       { timeout: 8000 },
     );
+  }
+
+  async subscribe(): Promise<void> {
+    const email = this.subscriberEmail().trim();
+    if (!/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(email)) {
+      this.subscribeNotice.set('Enter a valid email address.');
+      return;
+    }
+    try {
+      const answer = await this.api.subscribe(email);
+      this.subscriberEmail.set('');
+      this.subscribeNotice.set(answer.alreadySubscribed ? 'You are already on the list - thank you!' : 'Thanks for subscribing!');
+    } catch {
+      this.subscribeNotice.set('The subscription could not be saved. Try again.');
+    }
   }
 
   find(): void {

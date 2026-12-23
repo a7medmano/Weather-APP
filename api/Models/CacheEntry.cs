@@ -10,3 +10,11 @@ public class CacheEntry
     public string Payload { get; set; } = string.Empty;
     public DateTimeOffset FetchedAt { get; set; } = DateTimeOffset.UtcNow;
 }
+
+/// <summary>A newsletter address from the footer. One row per address.</summary>
+public class Subscriber
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public string Email { get; set; } = string.Empty;
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+}

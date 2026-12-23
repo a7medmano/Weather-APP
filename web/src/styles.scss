@@ -52,3 +52,10 @@ a {
   justify-content: center;
   padding: 2rem 0 3rem;
 }
+
+// Angular's host element is inline by default. The page's own layout expects a block there: as an
+// inline box the navbar collapsed to its content and the navigation links disappeared behind the
+// collapse rule.
+app-root {
+  display: block;
+}

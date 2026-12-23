@@ -5,6 +5,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Weather.Api.Endpoints;
 
+public record SubscribeRequest(string? Email);
+
 public static class WeatherEndpoints
 {
     public static IEndpointRouteBuilder MapWeatherEndpoints(this IEndpointRouteBuilder app)
@@ -37,6 +39,36 @@ public static class WeatherEndpoints
         })
         .WithSummary("A three-day forecast for a place")
         .WithDescription("Served from a ten-minute cache; the weather service key stays on this server.");
+
+        app.MapPost("/api/subscribe", async (SubscribeRequest body, AppDbContext db, HttpContext ctx) =>
+        {
+            var email = body.Email?.Trim().ToLowerInvariant() ?? string.Empty;
+            var at = email.LastIndexOf('@');
+            var dot = email.LastIndexOf('.');
+            if (at <= 0 || dot < at + 2 || email.Any(char.IsWhiteSpace) || email.Length > 254 || dot == email.Length - 1)
+            {
+                await ErrorHandling.WriteProblem(ctx, StatusCodes.Status400BadRequest, "Bad request",
+                    "That is not an email address.", new Dictionary<string, string> { ["email"] = "That is not an email address." });
+                return Results.Empty;
+            }
+
+            var existing = await db.Subscribers.FirstOrDefaultAsync(x => x.Email == email);
+            if (existing is not null)
+                return Results.Ok(new { id = existing.Id, email = existing.Email, alreadySubscribed = true });
+
+            var subscriber = new Models.Subscriber { Email = email };
+            db.Subscribers.Add(subscriber);
+            try { await db.SaveChangesAsync(); }
+            catch (DbUpdateException)
+            {
+                var winner = await db.Subscribers.AsNoTracking().FirstAsync(x => x.Email == email);
+                return Results.Ok(new { id = winner.Id, email = winner.Email, alreadySubscribed = true });
+            }
+            return Results.Created($"/api/subscribe/{subscriber.Id}", new { id = subscriber.Id, email = subscriber.Email, alreadySubscribed = false });
+        })
+        .RequireRateLimiting("weather")
+        .WithSummary("Subscribe to the newsletter")
+        .WithDescription("One row per address: submitting twice answers 'already subscribed'.");
 
         return app;
     }

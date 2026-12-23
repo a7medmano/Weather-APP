@@ -26,6 +26,12 @@ export interface Forecast {
 export class WeatherService {
   constructor(private readonly http: HttpClient) {}
 
+  subscribe(email: string): Promise<{ alreadySubscribed: boolean }> {
+    return firstValueFrom(
+      this.http.post<{ alreadySubscribed: boolean }>(`${environment.apiUrl}/api/subscribe`, { email }),
+    );
+  }
+
   forecast(query: string): Promise<Forecast> {
     return firstValueFrom(
       this.http.get<Forecast>(`${environment.apiUrl}/api/weather?q=${encodeURIComponent(query)}`),
