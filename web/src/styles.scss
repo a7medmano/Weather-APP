@@ -59,3 +59,12 @@ a {
 app-root {
   display: block;
 }
+
+// The navbar's links vanished at every width. Cause: the template carries Bootstrap's
+// `collapse navbar-collapse` classes, Tailwind scans that markup and generates its own
+// `.collapse { visibility: collapse }` utility, and that hides the element even though
+// Bootstrap's `display: flex` still applies. Bootstrap's `.collapse` only means display:none,
+// so put visibility back for the navbar.
+.navbar .navbar-collapse {
+  visibility: visible;
+}
