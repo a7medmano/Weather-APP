@@ -195,4 +195,21 @@ public sealed class ForecastTests : IDisposable
         entry.FetchedAt = DateTimeOffset.UtcNow - ForecastCache.FreshFor - TimeSpan.FromMinutes(1);
         await db.SaveChangesAsync();
     }
+
+    /// <summary>
+    /// Protects the weather service's daily allowance from one caller: the policy is 30 requests a
+    /// minute per address, so the thirty-first is refused with 429 instead of spending the allowance.
+    /// </summary>
+    [Fact]
+    public async Task The_forecast_endpoint_stops_after_thirty_requests_in_a_minute()
+    {
+        for (var i = 0; i < 30; i++)
+        {
+            var answer = await _client.GetAsync($"/api/weather?q=place{i}");
+            Assert.True(answer.StatusCode is HttpStatusCode.OK or HttpStatusCode.NotFound or HttpStatusCode.TooManyRequests);
+        }
+
+        var thirtyFirst = await _client.GetAsync("/api/weather?q=one-too-many");
+        Assert.Equal(HttpStatusCode.TooManyRequests, thirtyFirst.StatusCode);
+    }
 }
