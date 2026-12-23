@@ -21,6 +21,8 @@ jobs:
         run: dotnet restore api/Weather.Api.csproj
       - name: Build
         run: dotnet build api/Weather.Api.csproj --no-restore -warnaserror
+      - name: Test
+        run: dotnet test api.Tests/Weather.Api.Tests.csproj --logger "console;verbosity=normal"
 
   web:
     name: Web build

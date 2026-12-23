@@ -131,3 +131,6 @@ app.Use(async (ctx, next) =>
 });
 
 app.Run();
+
+// The test project hosts the API in process; this makes the top-level Program visible to it.
+public partial class Program { }
