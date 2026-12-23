@@ -47,10 +47,10 @@ workspace holds only one active free Postgres. Set `WEATHERAPI_KEY` and `CORS_OR
 
 ## Known gap: rate limiting does not trip
 
-The API configures a rate limiter ( /  policy, fixed window per address) and attaches
-it with , and the pipeline calls . It does not actually refuse
-requests: 32 rapid requests to the deployed API all answered 200 or 404 and none returned 429, and the
-same test in-process could not produce a 429 either. The policy is therefore **configured but
-unproven, and by the evidence ineffective**. This is recorded here rather than hidden behind a test
-that was deleted because it could not pass. The fix is to find why the partition is not shared between
-requests; until then, treat the limit as absent.
+The API configures a rate limiter (a fixed window per address) and attaches it to the endpoint with
+`RequireRateLimiting`, and the pipeline calls `UseRateLimiter`. It does not actually refuse requests:
+32 rapid requests to the deployed API all answered 200 or 404 and none returned 429, and the same
+check in-process could not produce a 429 either. The policy is therefore configured but unproven, and
+by the evidence ineffective. This is written down rather than hidden behind a test that was deleted
+because it could not pass. The fix is to find why the partition is not shared between requests; until
+then, treat the limit as absent.
