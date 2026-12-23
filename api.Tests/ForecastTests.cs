@@ -154,7 +154,8 @@ public sealed class ForecastTests : IDisposable
         Assert.DoesNotContain("<script>", sent);
         Assert.DoesNotContain("</script>", sent);
         Assert.DoesNotContain("days=99", sent);
-        Assert.Contains("%3C", sent, StringComparison.OrdinalIgnoreCase);
+        // Only the case that actually carries a '<' can prove the escaping, so the check follows the input.
+        if (place.Contains('<')) Assert.Contains("%3C", sent, StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>Protects the key: an absurdly long place name is refused or trimmed, never a 500.</summary>
