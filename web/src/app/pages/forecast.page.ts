@@ -98,12 +98,15 @@ const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Se
                 </div>
               </div>
 
-              @for (day of data.days.slice(1, 3); track day.date) {
+              @for (day of data.days.slice(1, 3); track day.date; let i = $index) {
                 <div class="text-center next-card col-lg-4">
-                  <div class="bg-title text-light text-opacity-50 py-1">
+                  <!-- the original gives the second card its own pair of classes and the third the
+                       other pair; that difference is what makes the two panels read as separate -->
+                  <div class="text-light text-opacity-50 py-1"
+                       [class.vip-bg-title]="i === 0" [class.bg-title]="i !== 0">
                     <p>{{ dayName(day.date + ' 00:00') }}</p>
                   </div>
-                  <div class="bg-bodyy py-5">
+                  <div class="py-5" [class.vip-bg-bodyy]="i === 0" [class.bg-bodyy]="i !== 0">
                     <img [src]="iconUrl(day.icon)" alt="sun" />
                     <div class="mt-2">
                       <p class="text-light" id="vip-p">{{ round(day.maxC) }}<sup>o</sup>C</p>
