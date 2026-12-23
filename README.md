@@ -45,12 +45,25 @@ npm start                                # http://localhost:4500
 database is Neon's free tier, set as `DATABASE_URL` in the service's Environment tab, because a Render
 workspace holds only one active free Postgres. Set `WEATHERAPI_KEY` and `CORS_ORIGINS` there too.
 
-## Known gap: rate limiting does not trip
+## Rate limiting
 
-The API configures a rate limiter (a fixed window per address) and attaches it to the endpoint with
-`RequireRateLimiting`, and the pipeline calls `UseRateLimiter`. It does not actually refuse requests:
-32 rapid requests to the deployed API all answered 200 or 404 and none returned 429, and the same
-check in-process could not produce a 429 either. The policy is therefore configured but unproven, and
-by the evidence ineffective. This is written down rather than hidden behind a test that was deleted
-because it could not pass. The fix is to find why the partition is not shared between requests; until
-then, treat the limit as absent.
+`GET /api/weather` allows thirty requests a minute per address; `POST /api/subscribe` allows five in ten
+minutes, because it writes a row. A refused request answers 429 with a `Retry-After` header and a
+problem document, and it never reaches the weather service or the table. Two tests count that rather
+than assert it: `The_forecast_endpoint_stops_after_thirty_requests_in_a_minute` checks that the refusal
+also leaves the upstream call counter unchanged, and
+`A_sixth_subscription_in_ten_minutes_is_refused_and_stores_nothing` checks the row count.
+
+Both were wrong until 24 December 2026, in two different ways. The `weather` attribute sat on the
+newsletter endpoint, so the one request that spends the weather service's daily allowance had no limit
+at all; a probe of 32 rapid requests returned 200 and 404 and never a 429, and the gap was written down
+as "the limiter does not trip" when the truth was "the limiter is on the wrong endpoint". Separately,
+no refusal carried `Retry-After`, because nothing set it: the rejection status was configured and the
+header was not. Both are fixed, and the tests above are the proof, including the run where the
+attribute was removed again to confirm the test fails without it.
+
+What is not covered. The partition key is the connection's address, so behind Render's proxy the limit
+is per proxy unless the forwarded header is trusted; the live service is checked for that rather than
+assumed. There is no separate shared ceiling across addresses. An earlier version configured a
+`weather-ceiling` policy that no endpoint referenced, which is dead configuration and was removed
+rather than left to look like protection.

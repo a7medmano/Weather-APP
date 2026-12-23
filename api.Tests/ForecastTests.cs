@@ -182,6 +182,49 @@ public sealed class ForecastTests : IDisposable
     }
 
     /// <summary>
+    /// Protects the weather service's daily allowance: the policy is thirty requests a minute per
+    /// address, so the thirty-first is refused instead of spending the allowance. This is the test
+    /// that could not pass while the attribute sat on the newsletter endpoint by mistake.
+    /// </summary>
+    [Fact]
+    public async Task The_forecast_endpoint_stops_after_thirty_requests_in_a_minute()
+    {
+        for (var i = 0; i < 30; i++)
+        {
+            var allowed = await _client.GetAsync($"/api/weather?q=place{i}");
+            Assert.NotEqual(HttpStatusCode.TooManyRequests, allowed.StatusCode);
+        }
+
+        var callsBefore = _factory.Upstream.Calls;
+        var refused = await _client.GetAsync("/api/weather?q=one-too-many");
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, refused.StatusCode);
+        Assert.Equal(callsBefore, _factory.Upstream.Calls);
+        Assert.True(refused.Headers.Contains("Retry-After"));
+    }
+
+    /// <summary>
+    /// Protects the write path from a script: five subscriptions in ten minutes are accepted, the
+    /// sixth is refused, and the refused request leaves no row behind.
+    /// </summary>
+    [Fact]
+    public async Task A_sixth_subscription_in_ten_minutes_is_refused_and_stores_nothing()
+    {
+        for (var i = 0; i < 5; i++)
+        {
+            var created = await _client.PostAsJsonAsync("/api/subscribe", new { email = $"person{i}@example.com" });
+            Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        }
+
+        var refused = await _client.PostAsJsonAsync("/api/subscribe", new { email = "sixth@example.com" });
+        Assert.Equal(HttpStatusCode.TooManyRequests, refused.StatusCode);
+
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        Assert.Equal(5, await db.Subscribers.CountAsync());
+    }
+
+    /// <summary>
     /// Moves one cache entry past the ten-minute window, so the next request has to reach the
     /// upstream. Doing it in the database keeps the test honest about the real TTL rather than
     /// shortening it for the test.

@@ -8,3 +8,5 @@ web/dist/
 web/.angular/
 .vscode/
 .DS_Store
+api.Tests/bin/
+api.Tests/obj/
