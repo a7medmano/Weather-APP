@@ -225,6 +225,35 @@ public sealed class ForecastTests : IDisposable
     }
 
     /// <summary>
+    /// Protects visitors from each other: the limit is per caller, not one bucket for everyone. Keyed
+    /// on the socket address (the edge proxy, in production) one person's thirty requests refused
+    /// everybody else for a minute, which is worse than having no limit at all.
+    /// </summary>
+    [Fact]
+    public async Task One_caller_exhausting_the_limit_does_not_refuse_another()
+    {
+        for (var i = 0; i < 30; i++)
+        {
+            var allowed = await AskAs("198.51.100.1");
+            Assert.NotEqual(HttpStatusCode.TooManyRequests, allowed.StatusCode);
+        }
+
+        var refused = await AskAs("198.51.100.1");
+        Assert.Equal(HttpStatusCode.TooManyRequests, refused.StatusCode);
+
+        var someoneElse = await AskAs("198.51.100.2");
+        Assert.Equal(HttpStatusCode.OK, someoneElse.StatusCode);
+    }
+
+    /// <summary>Asks for the same place as one particular visitor, by the header the edge sets.</summary>
+    private Task<HttpResponseMessage> AskAs(string caller)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Get, "/api/weather?q=Cairo");
+        request.Headers.Add("CF-Connecting-IP", caller);
+        return _client.SendAsync(request);
+    }
+
+    /// <summary>
     /// Moves one cache entry past the ten-minute window, so the next request has to reach the
     /// upstream. Doing it in the database keeps the test honest about the real TTL rather than
     /// shortening it for the test.

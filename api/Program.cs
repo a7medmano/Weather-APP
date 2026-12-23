@@ -58,7 +58,7 @@ builder.Services.AddRateLimiter(options =>
     // Each visitor may ask for a forecast often enough to type a city name slowly, but the shared
     // ceiling is what protects the weather service's daily allowance.
     options.AddPolicy("weather", context => RateLimitPartition.GetFixedWindowLimiter(
-        context.Connection.RemoteIpAddress?.ToString() ?? "unknown", _ => new FixedWindowRateLimiterOptions
+        CallerAddress.Of(context), _ => new FixedWindowRateLimiterOptions
         {
             PermitLimit = 30,
             Window = TimeSpan.FromMinutes(1),
@@ -66,7 +66,7 @@ builder.Services.AddRateLimiter(options =>
         }));
     // The newsletter form writes a row. A person submits it once; five in ten minutes is generous.
     options.AddPolicy("subscribe", context => RateLimitPartition.GetFixedWindowLimiter(
-        context.Connection.RemoteIpAddress?.ToString() ?? "unknown", _ => new FixedWindowRateLimiterOptions
+        CallerAddress.Of(context), _ => new FixedWindowRateLimiterOptions
         {
             PermitLimit = 5,
             Window = TimeSpan.FromMinutes(10),
@@ -144,3 +144,25 @@ app.Run();
 
 // The test project hosts the API in process; this makes the top-level Program visible to it.
 public partial class Program { }
+
+/// <summary>
+/// Who the request came from, for the rate limiter's partition key.
+///
+/// Cloudflare sits in front of this service, so the socket address is the edge, not the visitor:
+/// keying on it put every visitor in one bucket, where thirty requests a minute from anybody locked
+/// everybody else out. The visitor's address is the header Cloudflare sets, and the first hop of
+/// X-Forwarded-For is the fallback for a deployment without it.
+/// </summary>
+public static class CallerAddress
+{
+    public static string Of(HttpContext context)
+    {
+        var cloudflare = context.Request.Headers["CF-Connecting-IP"].ToString();
+        if (!string.IsNullOrWhiteSpace(cloudflare)) return cloudflare.Trim();
+
+        var forwarded = context.Request.Headers["X-Forwarded-For"].ToString();
+        if (!string.IsNullOrWhiteSpace(forwarded)) return forwarded.Split(',')[0].Trim();
+
+        return context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+    }
+}

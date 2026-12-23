@@ -67,3 +67,15 @@ is per proxy unless the forwarded header is trusted; the live service is checked
 assumed. There is no separate shared ceiling across addresses. An earlier version configured a
 `weather-ceiling` policy that no endpoint referenced, which is dead configuration and was removed
 rather than left to look like protection.
+
+### The bucket was shared by everyone
+
+The first version keyed the limiter on the connection's address. Behind Cloudflare that address is
+the edge, not the visitor, so every visitor shared one bucket: a 31-request burst from one machine
+refused everyone else for a minute. A limit that breaks the site for real people is worse than no
+limit at all, and the in-process test could not see it because every test request had the same
+address. The key is now `CF-Connecting-IP` (the header the edge sets), with the first
+`X-Forwarded-For` hop as the fallback, and
+`One_caller_exhausting_the_limit_does_not_refuse_another` proves one caller's exhausted budget does
+not refuse another. The cost of trusting an edge header is that a client which sets it can rotate it
+for a fresh bucket; that is a cheaper problem than locking every visitor out.
