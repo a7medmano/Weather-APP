@@ -35,6 +35,7 @@ jobs:
           node-version: '22'
           cache: npm
           cache-dependency-path: web/package-lock.json
-      - run: npm ci
+      - name: Install from the lockfile
+        run: npm ci
       - name: Build
         run: npx ng build --configuration production
