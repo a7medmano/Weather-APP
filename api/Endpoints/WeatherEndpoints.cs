@@ -20,6 +20,17 @@ public static class WeatherEndpoints
                 return Results.Empty;
             }
 
+            // A place name is short. Anything longer is a script spending the upstream service's
+            // quota and this server's time to learn that it is not a city: the probe that found this
+            // sent five thousand characters and came back 404 after twenty-three seconds.
+            if (q.Length > 120 || q.Any(char.IsControl))
+            {
+                await ErrorHandling.WriteProblem(ctx, StatusCodes.Status400BadRequest, "Bad request",
+                    "A place name is at most 120 characters and cannot contain control characters.",
+                    new Dictionary<string, string> { ["q"] = "Use a place name, or latitude,longitude." });
+                return Results.Empty;
+            }
+
             var (forecast, cached) = await cache.GetAsync(q, ct);
             if (forecast is null)
                 return Results.Problem(title: "Not found",
