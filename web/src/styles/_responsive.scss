@@ -1,0 +1,39 @@
+@use 'tokens' as t;
+
+// The two breakpoints the original media.css carried. They are here, next to the layout they
+// change, with the widths coming from the tokens file so nothing else can drift from them.
+
+@media screen and (min-width: t.$md) {
+  section#cards {
+    div#secondDay div.vip-bg-bodyy {
+      padding-bottom: 186px !important;
+    }
+
+    div#therdyDay div.bg-bodyy {
+      padding-bottom: 186px !important;
+      border-bottom-left-radius: 0;
+    }
+
+    div#thisDay div.bg-bodyy {
+      border-bottom-left-radius: 10px;
+    }
+
+    div#thisDay div.bg-title {
+      border-top-right-radius: 0;
+    }
+
+    div#therdyDay div.bg-title {
+      border-top-right-radius: 10px;
+    }
+
+    .container {
+      height: 450px;
+    }
+  }
+}
+
+@media screen and (min-width: t.$xl) {
+  .container {
+    padding-inline: 80px;
+  }
+}
